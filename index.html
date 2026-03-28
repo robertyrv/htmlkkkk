@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RV Cassino ADMIN</title>
+<style>
+body { font-family: Arial; background:#020617; color:#fff; margin:0; }
+.container { max-width:420px; margin:auto; padding:20px; }
+.card { background:#111827; padding:20px; border-radius:15px; margin-top:20px; }
+input,button { width:100%; padding:12px; margin-top:10px; border:none; border-radius:8px; }
+button { background:#22c55e; color:#fff; font-weight:bold; }
+.hidden { display:none; }
+.balance { text-align:center; font-size:20px; }
+.admin { background:#1f2937; margin-top:15px; padding:10px; border-radius:10px; }
+</style>
+</head>
+<body>
+<div class="container">
+<h2>🎰 RV Cassino + ADMIN</h2>
+
+<div id="login" class="card">
+<input id="user" placeholder="Usuário">
+<input id="pass" type="password" placeholder="Senha">
+<button onclick="entrar()">Entrar</button>
+</div>
+
+<div id="panel" class="card hidden">
+<div class="balance">Saldo: R$ <span id="saldo">0</span></div>
+<button onclick="depositar()">+50</button>
+<button onclick="sacar()">-50</button>
+
+<h3>🎰 Slot</h3>
+<div id="slot">🍒 🍋 🍉</div>
+<button onclick="girar()">GIRAR</button>
+<p id="res"></p>
+
+<!-- ADMIN -->
+<div id="admin" class="admin hidden">
+<h3>👑 ADMIN</h3>
+<input id="target" placeholder="Usuário alvo">
+<button onclick="addSaldo()">+100 saldo</button>
+<button onclick="banUser()">Banir</button>
+<input id="chance" placeholder="Chance de vitória %">
+<button onclick="setChance()">Definir chance</button>
+</div>
+</div>
+</div>
+
+<script>
+let userAtual;
+let chanceWin = 40;
+
+function getData(u){return JSON.parse(localStorage.getItem(u));}
+function setData(u,d){localStorage.setItem(u,JSON.stringify(d));}
+
+function entrar(){
+ let u=user.value;
+ let p=pass.value;
+ if(!u||!p)return alert('preencha');
+ let d=getData(u);
+ if(!d){d={senha:p,saldo:100,ban:false};setData(u,d);} 
+ if(d.senha!=p)return alert('senha errada');
+ if(d.ban)return alert('banido');
+ userAtual=u;
+ login.classList.add('hidden');
+ panel.classList.remove('hidden');
+ if(u==='admin') admin.classList.remove('hidden');
+ atualizar();
+}
+
+function atualizar(){saldo.innerText=getData(userAtual).saldo;}
+
+function depositar(){let d=getData(userAtual);d.saldo+=50;setData(userAtual,d);atualizar();}
+function sacar(){let d=getData(userAtual);if(d.saldo>=50){d.saldo-=50;setData(userAtual,d);} atualizar();}
+
+function girar(){
+ let emojis=['🍒','🍋','🍉','💎','🐯'];
+ let a=emojis[Math.floor(Math.random()*5)];
+ let b=emojis[Math.floor(Math.random()*5)];
+ let c=emojis[Math.floor(Math.random()*5)];
+ slot.innerText=a+' '+b+' '+c;
+ let d=getData(userAtual);
+ let win=Math.random()*100 < chanceWin;
+ if(win){d.saldo+=20;res.innerText='GANHOU +20';}
+ else{d.saldo-=10;res.innerText='PERDEU -10';}
+ setData(userAtual,d);
+ atualizar();
+}
+
+// ADMIN
+function addSaldo(){
+ let t=target.value;
+ let d=getData(t);
+ if(!d)return alert('não existe');
+ d.saldo+=100;
+ setData(t,d);
+ alert('saldo add');
+}
+
+function banUser(){
+ let t=target.value;
+ let d=getData(t);
+ if(!d)return alert('não existe');
+ d.ban=true;
+ setData(t,d);
+ alert('banido');
+}
+
+function setChance(){
+ chanceWin=parseInt(chance.value);
+ alert('chance definida: '+chanceWin+'%');
+}
+</script>
+</body>
+</html>
